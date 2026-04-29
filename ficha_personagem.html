@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAIN — Ficha de Exorcista</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=IM+Fell+English:ital@0;1&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple:      #7c3aed;
+    --purple-dim:  #4c1d95;
+    --purple-line: rgba(124,58,237,0.22);
+    --violet:      #a78bfa;
+    --violet-dim:  #6d28d9;
+    --ink:         #08060f;
+    --light:       #e2d9f3;
+    --light-dim:   #9080b0;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: var(--ink);
+    background-image:
+      radial-gradient(ellipse 70% 50% at 50% 0%, rgba(124,58,237,0.18) 0%, transparent 65%),
+      radial-gradient(ellipse 40% 30% at 80% 80%, rgba(76,29,149,0.12) 0%, transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    color: var(--light);
+    font-family: 'IM Fell English', serif;
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .sheet { max-width: 960px; margin: 0 auto; }
+
+  /* ─── HEADER ─── */
+  .header {
+    border: 1px solid var(--purple-dim);
+    border-bottom: none;
+    position: relative;
+    background: linear-gradient(180deg, rgba(124,58,237,0.07) 0%, transparent 100%);
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+  .header::after {
+    content: ''; position: absolute; bottom: 0; left: 50%;
+    transform: translateX(-50%); width: 60%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--purple), transparent);
+  }
+
+  /* portrait slot */
+  .portrait-slot {
+    width: 140px;
+    min-height: 160px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--purple-dim);
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(124,58,237,0.04);
+    transition: background 0.2s;
+  }
+  .portrait-slot:hover { background: rgba(124,58,237,0.1); }
+  .portrait-slot img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    position: absolute; inset: 0;
+  }
+  .portrait-hint {
+    display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+    pointer-events: none; z-index: 1;
+    font-family: 'Courier Prime', monospace; font-size: 0.52rem;
+    letter-spacing: 0.18em; color: var(--light-dim); opacity: 0.5;
+    text-transform: uppercase; text-align: center; padding: 0.5rem;
+  }
+  .portrait-hint svg { width: 28px; height: 28px; stroke: var(--light-dim); fill: none; stroke-width: 1.5; }
+  #portrait-input { display: none; }
+  .portrait-remove {
+    position: absolute; top: 4px; right: 4px; z-index: 2;
+    background: rgba(0,0,0,0.6); border: 1px solid rgba(248,113,113,0.4);
+    color: #f87171; font-size: 0.65rem; padding: 2px 5px;
+    cursor: pointer; font-family: 'Courier Prime', monospace;
+    display: none; transition: background 0.15s;
+  }
+  .portrait-remove:hover { background: rgba(180,30,30,0.5); }
+  .portrait-slot.has-image .portrait-hint { display: none; }
+  .portrait-slot.has-image .portrait-remove { display: block; }
+
+  /* header text */
+  .header-text {
+    flex: 1;
+    text-align: center;
+    padding: 2.2rem 2rem 1.8rem;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .org-label {
+    font-family: 'Courier Prime', monospace; font-size: 0.6rem;
+    letter-spacing: 0.38em; color: var(--violet-dim);
+    text-transform: uppercase; margin-bottom: 0.5rem;
+  }
+  h1 {
+    font-family: 'Cinzel', serif; font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900; letter-spacing: 0.14em; color: var(--violet);
+    text-shadow: 0 0 50px rgba(167,139,250,0.4), 0 2px 0 #000; line-height: 1;
+  }
+  .subtitle {
+    font-family: 'Courier Prime', monospace; font-size: 0.62rem;
+    letter-spacing: 0.32em; color: var(--light-dim);
+    margin-top: 0.4rem; text-transform: uppercase;
+  }
+
+  .corner { position: absolute; width: 20px; height: 20px; border-color: var(--purple); border-style: solid; opacity: 0.55; }
+  .corner.tl { top:-1px; left:-1px;   border-width: 2px 0 0 2px; }
+  .corner.tr { top:-1px; right:-1px;  border-width: 2px 2px 0 0; }
+  .corner.bl { bottom:-1px; left:-1px;  border-width: 0 0 2px 2px; }
+  .corner.br { bottom:-1px; right:-1px; border-width: 0 2px 2px 0; }
+
+  /* ─── BODY ─── */
+  .body {
+    border: 1px solid var(--purple-dim); border-top: none;
+    padding: 2rem; display: grid; gap: 1.5rem;
+  }
+
+  /* ─── SECTION ─── */
+  .section {
+    border: 1px solid var(--purple-line); padding: 1.2rem 1.4rem;
+    background: rgba(124,58,237,0.03); animation: fadeUp 0.5s ease both;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);} }
+  .section:nth-child(1){animation-delay:.05s}.section:nth-child(2){animation-delay:.10s}
+  .section:nth-child(3){animation-delay:.15s}.section:nth-child(4){animation-delay:.20s}
+  .section:nth-child(5){animation-delay:.25s}.section:nth-child(6){animation-delay:.30s}
+
+  .section-title {
+    font-family: 'Cinzel', serif; font-size: 0.68rem; letter-spacing: 0.3em;
+    color: var(--violet); text-transform: uppercase; margin-bottom: 1.1rem;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .section-title::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,var(--purple-dim),transparent); }
+
+  /* ─── ID GRID ─── */
+  .id-grid { display:grid; grid-template-columns:2fr 1fr 1fr; gap:0.85rem; }
+  .field { display:flex; flex-direction:column; gap:0.3rem; }
+  .field label { font-family:'Courier Prime',monospace; font-size:0.58rem; letter-spacing:0.22em; color:var(--light-dim); text-transform:uppercase; }
+  .field input[type="text"],.field input[type="number"] {
+    background:transparent; border:none; border-bottom:1px solid var(--purple-line);
+    color:var(--light); font-family:'IM Fell English',serif; font-size:1rem;
+    padding:0.25rem 0; outline:none; width:100%; transition:border-color 0.2s;
+  }
+  .field input:focus { border-bottom-color:var(--violet); }
+
+  /* ─── CONDITION CARDS ─── */
+  .condition-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:1rem; }
+  .cond-card {
+    background:rgba(0,0,0,0.3); border:1px solid var(--purple-line);
+    padding:0.9rem 1rem 0.75rem; display:flex; flex-direction:column; gap:0.6rem;
+    transition:border-color 0.3s,box-shadow 0.3s;
+  }
+  .cond-card.danger { border-color:rgba(200,40,40,0.5); box-shadow:inset 0 0 20px rgba(200,40,40,0.06); }
+  .cond-card.below  { border-color:rgba(96,165,250,0.4); box-shadow:inset 0 0 20px rgba(96,165,250,0.05); }
+  .cond-name {
+    font-family:'Courier Prime',monospace; font-size:0.6rem; letter-spacing:0.2em;
+    color:var(--light-dim); text-transform:uppercase; display:flex; align-items:center; gap:0.45rem;
+  }
+  .cond-card.danger .cond-name{color:#f87171;}
+  .cond-card.below  .cond-name{color:#60a5fa;}
+  .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;background:var(--purple);}
+  .dot.red{background:#e55;box-shadow:0 0 5px #e55;}
+  .dot.sin{background:var(--violet);box-shadow:0 0 5px var(--violet);}
+  .cond-row{display:flex;align-items:center;justify-content:space-between;gap:0.5rem;}
+  .cond-btn {
+    width:32px;height:32px;background:rgba(124,58,237,0.08);
+    border:1px solid var(--purple-dim);color:var(--violet);font-size:1.2rem;line-height:1;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:background 0.15s,border-color 0.15s,transform 0.1s;
+    font-family:'Courier Prime',monospace;flex-shrink:0;
+  }
+  .cond-btn:hover{background:rgba(124,58,237,0.22);border-color:var(--violet);}
+  .cond-btn:active{transform:scale(0.9);}
+  .cond-display{flex:1;display:flex;align-items:baseline;justify-content:center;gap:0.25rem;}
+  .cond-current {
+    font-family:'Cinzel',serif;font-size:2rem;font-weight:900;
+    color:var(--violet);min-width:2.5ch;text-align:center;line-height:1;
+    transition:color 0.2s,text-shadow 0.2s;
+  }
+  .cond-current.maxed   {color:#f87171;text-shadow:0 0 14px rgba(248,113,113,0.55);}
+  .cond-current.negative{color:#60a5fa;text-shadow:0 0 14px rgba(96,165,250,0.45);}
+  .cond-sep{font-family:'Courier Prime',monospace;font-size:1.3rem;color:var(--light-dim);opacity:0.4;line-height:1;}
+  .cond-max-wrap{display:flex;flex-direction:column;align-items:flex-start;}
+  .cond-max-label{font-family:'Courier Prime',monospace;font-size:0.4rem;letter-spacing:0.15em;color:var(--light-dim);opacity:0.5;text-transform:uppercase;margin-bottom:1px;}
+  .cond-max {
+    background:transparent;border:none;border-bottom:1px dashed rgba(124,58,237,0.4);
+    color:var(--light-dim);font-family:'Cinzel',serif;font-size:1.3rem;font-weight:600;
+    text-align:left;width:2.4ch;outline:none;transition:border-color 0.2s,color 0.2s;
+    -moz-appearance:textfield;
+  }
+  .cond-max::-webkit-inner-spin-button,.cond-max::-webkit-outer-spin-button{-webkit-appearance:none;}
+  .cond-max:focus{border-bottom-color:var(--violet);color:var(--light);}
+  .cond-bar-wrap{height:2px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden;}
+  .cond-bar{height:100%;border-radius:2px;transition:width 0.25s ease,background 0.25s;background:var(--purple);}
+  .cond-bar.full    {background:#f87171;}
+  .cond-bar.negative{background:#3b82f6;}
+  @keyframes overflowFlash{0%{background:rgba(248,113,113,0.3);}100%{background:rgba(0,0,0,0.3);}}
+  .overflow-flash{animation:overflowFlash 0.7s ease forwards;}
+
+  /* ─── PERÍCIAS ─── */
+  .skills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0.5rem;}
+  .skill-row{display:flex;align-items:center;gap:0.5rem;padding:0.3rem 0.4rem;border-bottom:1px solid var(--purple-line);}
+  .skill-name{font-family:'Courier Prime',monospace;font-size:0.7rem;letter-spacing:0.08em;color:var(--light-dim);flex:1;}
+  .skill-ctrl{display:flex;align-items:center;gap:0.3rem;}
+  .sk-btn {
+    width:22px;height:22px;background:transparent;border:1px solid var(--purple-dim);
+    color:var(--violet);font-size:0.9rem;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:background 0.12s,border-color 0.12s,transform 0.08s;
+    font-family:'Courier Prime',monospace;flex-shrink:0;
+  }
+  .sk-btn:hover{background:rgba(124,58,237,0.2);border-color:var(--violet);}
+  .sk-btn:active{transform:scale(0.88);}
+  .sk-val{font-family:'Cinzel',serif;font-size:1.05rem;font-weight:700;color:var(--violet);min-width:2ch;text-align:center;line-height:1;transition:color 0.15s;}
+  .sk-val.neg{color:#60a5fa;}
+
+  /* ─── AUTO-GROW TEXTAREA ─── */
+  .freeform-wrap{display:grid;}
+  .freeform-wrap::after{
+    content:attr(data-value) ' ';visibility:hidden;white-space:pre-wrap;word-break:break-word;
+    font-family:'IM Fell English',serif;font-size:0.95rem;line-height:1.8;
+    padding:0.4rem 0;min-height:80px;grid-area:1/1/2/2;
+  }
+  .freeform{
+    width:100%;background:transparent;border:none;
+    border-bottom:1px solid var(--purple-line);color:var(--light);
+    font-family:'IM Fell English',serif;font-size:0.95rem;line-height:1.8;
+    padding:0.4rem 0;resize:none;outline:none;
+    transition:border-color 0.2s;overflow:hidden;
+    grid-area:1/1/2/2;min-height:80px;
+  }
+  .freeform:focus{border-bottom-color:var(--violet-dim);}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+
+  /* ─── SHARE BAR ─── */
+  .share-bar {
+    border: 1px solid var(--purple-dim); border-top: none;
+    padding: 0.8rem 1.2rem;
+    display: flex; align-items: center; gap: 0.8rem;
+    background: rgba(124,58,237,0.04);
+  }
+  .share-btn {
+    font-family: 'Courier Prime', monospace; font-size: 0.6rem;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    background: rgba(124,58,237,0.15); border: 1px solid var(--purple-dim);
+    color: var(--violet); padding: 0.45rem 1rem; cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .share-btn:hover { background: rgba(124,58,237,0.3); border-color: var(--violet); }
+  .share-link-box {
+    flex: 1; background: transparent; border: none;
+    border-bottom: 1px dashed var(--purple-dim);
+    color: var(--violet); font-family: 'Courier Prime', monospace;
+    font-size: 0.62rem; padding: 0.3rem 0; outline: none;
+    cursor: text; min-width: 0;
+  }
+  .share-hint {
+    font-family: 'Courier Prime', monospace; font-size: 0.55rem;
+    letter-spacing: 0.15em; color: var(--light-dim); opacity: 0.5;
+    text-transform: uppercase;
+  }
+  .copy-btn {
+    font-family: 'Courier Prime', monospace; font-size: 0.58rem;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    background: transparent; border: 1px solid var(--purple-line);
+    color: var(--light-dim); padding: 0.35rem 0.7rem; cursor: pointer;
+    transition: background 0.15s, color 0.15s; flex-shrink: 0;
+    display: none;
+  }
+  .copy-btn.visible { display: block; }
+  .copy-btn:hover { background: rgba(124,58,237,0.15); color: var(--violet); }
+  .copy-btn.copied { color: #86efac; border-color: rgba(134,239,172,0.4); }
+
+  /* ─── BOTTOM STRIP ─── */
+  .bottom-strip {
+    text-align:center;padding:0.8rem;border:1px solid var(--purple-dim);border-top:none;
+    font-family:'Courier Prime',monospace;font-size:0.52rem;letter-spacing:0.28em;
+    color:var(--violet-dim);text-transform:uppercase;
+  }
+
+  @media(max-width:620px){
+    .id-grid{grid-template-columns:1fr 1fr;}
+    .two-col{grid-template-columns:1fr;}
+    .body{padding:1rem;}
+    .condition-grid{grid-template-columns:1fr;}
+    .portrait-slot{width:90px;min-height:120px;}
+    .share-bar{flex-wrap:wrap;}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="corner tl"></div><div class="corner tr"></div>
+    <div class="corner bl"></div><div class="corner br"></div>
+
+    <!-- Portrait -->
+    <div class="portrait-slot" id="portrait-slot" onclick="document.getElementById('portrait-input').click()">
+      <input type="file" id="portrait-input" accept="image/*" onchange="loadPortrait(event)">
+      <div class="portrait-hint">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        Imagem do personagem
+      </div>
+      <img id="portrait-img" src="" alt="" style="display:none">
+      <button class="portrait-remove" id="portrait-remove" onclick="removePortrait(event)">✕</button>
+    </div>
+
+    <div class="header-text">
+      <div class="org-label">Organização C.A.I.N. — Arquivo Classificado</div>
+      <h1>EXORCISTA</h1>
+      <div class="subtitle">Ficha de Agente — Uso Restrito</div>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <!-- IDENTIFICAÇÃO -->
+    <div class="section">
+      <div class="section-title">✦ Identificação</div>
+      <div class="id-grid">
+        <div class="field" style="grid-column:1/-1">
+          <label>Nome do Exorcista</label>
+          <input type="text" id="f-nome" placeholder="—" oninput="scheduleSave()">
+        </div>
+        <div class="field">
+          <label>Nº de Identificação CAIN</label>
+          <input type="text" id="f-cain" placeholder="—" oninput="scheduleSave()">
+        </div>
+        <div class="field">
+          <label>Semente</label>
+          <input type="text" id="f-semente" placeholder="—" oninput="scheduleSave()">
+        </div>
+        <div class="field">
+          <label>Categoria (CAT)</label>
+          <input type="number" id="f-cat" value="1" min="1" oninput="scheduleSave()">
+        </div>
+        <div class="field">
+          <label>Missões Sobrevividas</label>
+          <input type="number" id="f-missoes" value="0" min="0" oninput="scheduleSave()">
+        </div>
+        <div class="field">
+          <label>Scrip (S$)</label>
+          <input type="text" id="f-scrip" placeholder="0" oninput="scheduleSave()">
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label>Aflições</label>
+          <input type="text" id="f-aflicoes" placeholder="—" oninput="scheduleSave()">
+        </div>
+      </div>
+    </div>
+
+    <!-- CONDIÇÃO -->
+    <div class="section">
+      <div class="section-title">✦ Condição</div>
+      <div class="condition-grid" id="cond-grid"></div>
+    </div>
+
+    <!-- PERÍCIAS -->
+    <div class="section">
+      <div class="section-title">✦ Perícias</div>
+      <div class="skills-grid" id="skills-grid"></div>
+    </div>
+
+    <div class="two-col">
+      <div class="section">
+        <div class="section-title">✦ Agenda</div>
+        <div class="freeform-wrap">
+          <textarea class="freeform" id="ta-agenda" placeholder="Objetivos, contratos e missões pendentes…" oninput="grow(this);scheduleSave()"></textarea>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">✦ Blasfêmia</div>
+        <div class="freeform-wrap">
+          <textarea class="freeform" id="ta-blasfemia" placeholder="Poderes proibidos e habilidades hereges…" oninput="grow(this);scheduleSave()"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="section">
+        <div class="section-title">✦ Marcas de Pecado</div>
+        <div class="freeform-wrap">
+          <textarea class="freeform" id="ta-marcas" placeholder="Cicatrizes espirituais, maldições acumuladas…" oninput="grow(this);scheduleSave()"></textarea>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">✦ Inventário</div>
+        <div class="freeform-wrap">
+          <textarea class="freeform" id="ta-inventario" placeholder="Relíquias, armamentos e artefatos sagrados…" oninput="grow(this);scheduleSave()"></textarea>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SHARE BAR -->
+  <div class="share-bar">
+    <button class="share-btn" onclick="generateLink()">⛓ Gerar Link</button>
+    <span class="share-hint" id="share-hint">Clique para gerar um link com toda a ficha</span>
+    <input class="share-link-box" id="share-link-box" type="text" readonly value="" style="display:none" onclick="this.select()">
+    <button class="copy-btn" id="copy-btn" onclick="copyLink()">Copiar</button>
+  </div>
+
+  <div class="bottom-strip">C.A.I.N. — Controle e Aniquilação de Infestações Nefastas &nbsp;·&nbsp; Documento Restrito &nbsp;·&nbsp; Destruir se Capturado</div>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   AUTO-GROW
+════════════════════════════════════════ */
+function grow(ta) { ta.parentNode.dataset.value = ta.value; }
+
+/* ════════════════════════════════════════
+   PORTRAIT
+════════════════════════════════════════ */
+let portraitData = '';
+
+function loadPortrait(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    setPortrait(e.target.result);
+    scheduleSave();
+  };
+  reader.readAsDataURL(file);
+}
+
+function setPortrait(dataUrl) {
+  portraitData = dataUrl;
+  const img  = document.getElementById('portrait-img');
+  const slot = document.getElementById('portrait-slot');
+  img.src = dataUrl;
+  img.style.display = 'block';
+  slot.classList.add('has-image');
+}
+
+function removePortrait(ev) {
+  ev.stopPropagation();
+  portraitData = '';
+  const img  = document.getElementById('portrait-img');
+  const slot = document.getElementById('portrait-slot');
+  img.src = '';
+  img.style.display = 'none';
+  slot.classList.remove('has-image');
+  document.getElementById('portrait-input').value = '';
+  scheduleSave();
+}
+
+/* ════════════════════════════════════════
+   CONDITIONS
+════════════════════════════════════════ */
+const CONDITIONS = [
+  { id:'talisma',   label:'Talismã de Execução', cur:0, max:6, dot:'red' },
+  { id:'ferimento', label:'Ferimento',            cur:0, max:3, dot:''   },
+  { id:'pulso',     label:'Pulso Psíquico',       cur:0, max:3, dot:''   },
+  { id:'pecado',    label:'Pecado',               cur:0, max:6, dot:'sin'},
+  { id:'ganchos',   label:'Ganchos',              cur:0, max:3, dot:''   },
+  { id:'agonia',    label:'Agonia Divina',        cur:0, max:3, dot:'sin'},
+];
+
+const state = {};
+CONDITIONS.forEach(c => { state[c.id] = { cur: c.cur, max: c.max }; });
+
+function buildCards() {
+  const grid = document.getElementById('cond-grid');
+  CONDITIONS.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'cond-card';
+    card.id = 'card-' + c.id;
+    card.innerHTML = `
+      <div class="cond-name"><span class="dot ${c.dot}"></span>${c.label}</div>
+      <div class="cond-row">
+        <button class="cond-btn" onclick="adjust('${c.id}',-1)">−</button>
+        <div class="cond-display">
+          <span class="cond-current" id="cur-${c.id}">0</span>
+          <span class="cond-sep">/</span>
+          <div class="cond-max-wrap">
+            <span class="cond-max-label">máx</span>
+            <input class="cond-max" id="max-${c.id}" type="number" value="${c.max}" min="1"
+              onchange="setMax('${c.id}',this.value)" onclick="this.select()">
+          </div>
+        </div>
+        <button class="cond-btn" onclick="adjust('${c.id}',+1)">+</button>
+      </div>
+      <div class="cond-bar-wrap"><div class="cond-bar" id="bar-${c.id}"></div></div>
+    `;
+    grid.appendChild(card);
+  });
+  CONDITIONS.forEach(c => refreshCard(c.id));
+}
+
+function refreshCard(id) {
+  const s    = state[id];
+  const cur  = document.getElementById('cur-' + id);
+  const bar  = document.getElementById('bar-' + id);
+  const card = document.getElementById('card-' + id);
+  const full = s.cur >= s.max;
+  const neg  = s.cur < 0;
+  const pct  = s.max > 0 ? Math.min(Math.abs(s.cur) / s.max, 1) * 100 : 0;
+  cur.textContent = s.cur;
+  cur.className   = 'cond-current' + (full && !neg ? ' maxed' : neg ? ' negative' : '');
+  bar.style.width = pct + '%';
+  bar.className   = 'cond-bar' + (full && !neg ? ' full' : neg ? ' negative' : '');
+  card.className  = 'cond-card' + (full && !neg ? ' danger' : neg ? ' below' : '');
+}
+
+function adjust(id, delta) {
+  const s = state[id];
+
+  if (id === 'talisma' && delta > 0) {
+    const newVal = s.cur + 1;
+    if (newVal >= s.max) {
+      // Reached or exceeded max → trigger overflow immediately
+      s.cur = 0;
+      refreshCard('talisma');
+      flashCard('card-talisma', false);
+      const f = state['ferimento'];
+      f.cur += 1; // allow exceeding max of ferimento too, no cap
+      refreshCard('ferimento');
+      flashCard('card-ferimento', true);
+    } else {
+      s.cur = newVal;
+      refreshCard('talisma');
+    }
+    scheduleSave();
+    return;
+  }
+
+  s.cur += delta; // no clamps — allow negative and above max for others
+  s.cur = Math.min(s.cur, s.max); // only cap at max (not below)
+  refreshCard(id);
+  scheduleSave();
+}
+
+function flashCard(cardId, gentle) {
+  const el = document.getElementById(cardId);
+  el.classList.remove('overflow-flash');
+  void el.offsetWidth;
+  el.classList.add('overflow-flash');
+  el.addEventListener('animationend', () => el.classList.remove('overflow-flash'), { once: true });
+  if (gentle) {
+    el.style.boxShadow = '0 0 0 2px rgba(248,113,113,0.55)';
+    setTimeout(() => { el.style.boxShadow = ''; }, 800);
+  }
+}
+
+function setMax(id, val) {
+  const n = parseInt(val, 10);
+  if (isNaN(n) || n < 1) return;
+  state[id].max = n;
+  document.getElementById('max-' + id).value = n;
+  refreshCard(id);
+  scheduleSave();
+}
+
+/* ════════════════════════════════════════
+   SKILLS
+════════════════════════════════════════ */
+const SKILLS = ['Força','Furtividade','Observação','Conexão','Atletismo','Interface','Autoridade','Coordenação','Investigação','Negociação','Psique'];
+const skillState = {};
+SKILLS.forEach(s => { skillState[s] = 0; });
+
+function buildSkills() {
+  const grid = document.getElementById('skills-grid');
+  SKILLS.forEach(name => {
+    const sid = 'sk-' + name.replace(/[^a-zA-Z]/g, '');
+    const row = document.createElement('div');
+    row.className = 'skill-row';
+    row.innerHTML = `
+      <span class="skill-name">${name}</span>
+      <div class="skill-ctrl">
+        <button class="sk-btn" onclick="adjustSkill('${name}',-1)">−</button>
+        <span class="sk-val" id="${sid}">0</span>
+        <button class="sk-btn" onclick="adjustSkill('${name}',+1)">+</button>
+      </div>
+    `;
+    grid.appendChild(row);
+  });
+}
+
+function adjustSkill(name, delta) {
+  skillState[name] += delta;
+  const sid = 'sk-' + name.replace(/[^a-zA-Z]/g, '');
+  const el  = document.getElementById(sid);
+  el.textContent = skillState[name];
+  el.className   = 'sk-val' + (skillState[name] < 0 ? ' neg' : '');
+  scheduleSave();
+}
+
+/* ════════════════════════════════════════
+   SERIALIZE / DESERIALIZE
+════════════════════════════════════════ */
+function collectData() {
+  const conds = {};
+  CONDITIONS.forEach(c => { conds[c.id] = { cur: state[c.id].cur, max: state[c.id].max }; });
+  return {
+    nome:     document.getElementById('f-nome').value,
+    cain:     document.getElementById('f-cain').value,
+    semente:  document.getElementById('f-semente').value,
+    cat:      document.getElementById('f-cat').value,
+    missoes:  document.getElementById('f-missoes').value,
+    scrip:    document.getElementById('f-scrip').value,
+    aflicoes: document.getElementById('f-aflicoes').value,
+    conds,
+    skills:   { ...skillState },
+    agenda:   document.getElementById('ta-agenda').value,
+    blasfemia:document.getElementById('ta-blasfemia').value,
+    marcas:   document.getElementById('ta-marcas').value,
+    inventario:document.getElementById('ta-inventario').value,
+    portrait: portraitData,
+  };
+}
+
+function applyData(d) {
+  if (!d) return;
+  const set = (id, val) => { const el = document.getElementById(id); if(el && val !== undefined) el.value = val; };
+  set('f-nome', d.nome);
+  set('f-cain', d.cain);
+  set('f-semente', d.semente);
+  set('f-cat', d.cat);
+  set('f-missoes', d.missoes);
+  set('f-scrip', d.scrip);
+  set('f-aflicoes', d.aflicoes);
+
+  if (d.conds) {
+    CONDITIONS.forEach(c => {
+      if (d.conds[c.id] !== undefined) {
+        state[c.id].cur = d.conds[c.id].cur;
+        state[c.id].max = d.conds[c.id].max;
+        document.getElementById('max-' + c.id).value = state[c.id].max;
+        refreshCard(c.id);
+      }
+    });
+  }
+
+  if (d.skills) {
+    SKILLS.forEach(name => {
+      if (d.skills[name] !== undefined) {
+        skillState[name] = d.skills[name];
+        const sid = 'sk-' + name.replace(/[^a-zA-Z]/g, '');
+        const el = document.getElementById(sid);
+        if (el) {
+          el.textContent = skillState[name];
+          el.className = 'sk-val' + (skillState[name] < 0 ? ' neg' : '');
+        }
+      }
+    });
+  }
+
+  const tas = [
+    ['ta-agenda', d.agenda], ['ta-blasfemia', d.blasfemia],
+    ['ta-marcas', d.marcas], ['ta-inventario', d.inventario],
+  ];
+  tas.forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el && val !== undefined) { el.value = val; grow(el); }
+  });
+
+  if (d.portrait) setPortrait(d.portrait);
+}
+
+/* ════════════════════════════════════════
+   SHARE LINK
+════════════════════════════════════════ */
+function generateLink() {
+  const data   = collectData();
+  const json   = JSON.stringify(data);
+  const b64    = btoa(unescape(encodeURIComponent(json)));
+  const url    = location.origin + location.pathname + '?d=' + b64;
+
+  const hint = document.getElementById('share-hint');
+  const box  = document.getElementById('share-link-box');
+  const btn  = document.getElementById('copy-btn');
+
+  hint.style.display = 'none';
+  box.style.display  = 'block';
+  box.value          = url;
+  box.select();
+  btn.classList.add('visible');
+  btn.classList.remove('copied');
+  btn.textContent = 'Copiar';
+}
+
+function copyLink() {
+  const box = document.getElementById('share-link-box');
+  const btn = document.getElementById('copy-btn');
+  navigator.clipboard.writeText(box.value).then(() => {
+    btn.textContent = '✓ Copiado';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2500);
+  }).catch(() => {
+    box.select();
+    document.execCommand('copy');
+    btn.textContent = '✓ Copiado';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2500);
+  });
+}
+
+/* ════════════════════════════════════════
+   SAVE SCHEDULER (debounce)
+════════════════════════════════════════ */
+let saveTimer = null;
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    // hide share link if data changed
+    const box  = document.getElementById('share-link-box');
+    const hint = document.getElementById('share-hint');
+    const btn  = document.getElementById('copy-btn');
+    if (box.style.display !== 'none') {
+      box.style.display  = 'none';
+      hint.style.display = '';
+      btn.classList.remove('visible');
+    }
+  }, 200);
+}
+
+/* ════════════════════════════════════════
+   BOOT
+════════════════════════════════════════ */
+buildCards();
+buildSkills();
+document.querySelectorAll('.freeform').forEach(ta => grow(ta));
+
+// Load from URL if present
+(function() {
+  const params = new URLSearchParams(location.search);
+  const d = params.get('d');
+  if (d) {
+    try {
+      const json = decodeURIComponent(escape(atob(d)));
+      applyData(JSON.parse(json));
+    } catch(e) {
+      console.warn('Failed to load sheet from URL:', e);
+    }
+  }
+})();
+</script>
+</body>
+</html>
